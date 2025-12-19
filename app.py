@@ -1,3 +1,4 @@
+import os
 import streamlit as st
 import json
 import io
@@ -6,6 +7,22 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 from pydantic import BaseModel, Field
 from typing import List, Optional
+
+# Helper for font loading across platforms (Windows/Linux)
+def get_font(size: int):
+    font_candidates = [
+        "arial.ttf", # Windows
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", # Linux (Streamlit Cloud)
+        "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf", # Linux
+        "DejaVuSans.ttf"
+    ]
+    for font_path in font_candidates:
+        try:
+            return ImageFont.truetype(font_path, size=size)
+        except:
+            continue
+    return ImageFont.load_default() # Fallback
+
 
 # ==========================================
 # 1. APP CONFIGURATION & CSS
@@ -131,19 +148,19 @@ st.markdown("""
         }
         /* Camera permission text - FORCE VISIBLE */
         [data-testid="stCameraInput"] * {
-            color: #000000 !important;
+            color: #ffffff !important;
         }
         
         /* Camera widget inner container */
         [data-testid="stCameraInput"] > div {
-            background-color: #e0e0e0 !important;
+            background-color: #222222 !important;
             padding: 20px !important;
             border-radius: 10px !important;
         }
         
         /* Camera link styling - override the wildcard above */
         [data-testid="stCameraInput"] a {
-            color: #c41e3a !important;
+            color: #ff4444 !important;
             text-decoration: underline !important;
         }
 
@@ -161,12 +178,17 @@ st.markdown("""
 
         /* FORCE CAMERA WRAPPER TEXT */
         .camera-wrapper {
-            background-color: #e0e0e0;
+            background-color: #222222;
             border-radius: 10px;
             padding: 10px;
         }
         .camera-wrapper p, .camera-wrapper div, .camera-wrapper span, .camera-wrapper label {
-            color: #000000 !important;
+            color: #ffffff !important;
+        }
+
+        /* FILE UPLOADER TEXT FIX */
+        [data-testid="stFileUploader"] div, [data-testid="stFileUploader"] span, [data-testid="stFileUploader"] small {
+            color: #ffffff !important;
         }
         
         /* FORCE ALL TEXT TO BE READABLE */
@@ -493,14 +515,16 @@ def draw_cuts(image: Image.Image, cut_positions: List[int], analysis: LogAnalysi
         draw.line([(x, 0), (x, height)], fill=(255, 200, 200, 255), width=2)
 
     # --- 4. SEGMENT LABELS (Floating Badges) ---
-    try:
-        font = ImageFont.truetype("arial.ttf", size=40)
-    except:
-        font = ImageFont.load_default()
-
+    label_font = get_font(40) # Fallback variable name, actually used for loop logic? No, let's just use get_font inside.
+    
     # Create badge points
     boundaries = [start_px] + cut_positions + [end_px]
     cake_width = end_px - start_px
+    
+    # Pre-load fonts
+    font_badge_num = get_font(18)
+    font_pct = get_font(50)
+    font_label = get_font(14)
     
     for i in range(len(boundaries) - 1):
         mid_x = (boundaries[i] + boundaries[i+1]) // 2
@@ -520,32 +544,18 @@ def draw_cuts(image: Image.Image, cut_positions: List[int], analysis: LogAnalysi
         draw.ellipse([left_up, right_down], fill=(255, 215, 0, 200), outline=(255, 255, 255), width=2)
         
         # Centered Number (Small)
-        try:
-            badge_font = ImageFont.truetype("arial.ttf", size=18)
-        except:
-            badge_font = ImageFont.load_default()
-            
-        text_w = draw.textlength(label, font=badge_font)
-        draw.text((mid_x - text_w/2, y_pos_badge - 10), label, fill="black", font=badge_font)
+        text_w = draw.textlength(label, font=font_badge_num)
+        draw.text((mid_x - text_w/2, y_pos_badge - 10), label, fill="black", font=font_badge_num)
         
         # --- BIG WIDTH % (Centered in slice) ---
-        try:
-            pct_font = ImageFont.truetype("arial.ttf", size=50) # HUGE
-        except:
-            pct_font = ImageFont.load_default()
-            
         pct_text = f"{int(width_pct)}%"
-        pct_w = draw.textlength(pct_text, font=pct_font)
+        pct_w = draw.textlength(pct_text, font=font_pct)
         
         # Draw text with heavy stroke for readability over cake
-        draw.text((mid_x - pct_w/2, height/2 - 25), pct_text, fill="white", font=pct_font, stroke_width=4, stroke_fill="black")
+        draw.text((mid_x - pct_w/2, height/2 - 25), pct_text, fill="white", font=font_pct, stroke_width=4, stroke_fill="black")
         
         # "WIDTH" label below number
-        try:
-            label_font = ImageFont.truetype("arial.ttf", size=14)
-        except:
-            label_font = ImageFont.load_default()
-        draw.text((mid_x - 20, height/2 + 30), "WIDTH", fill="#ddd", font=label_font, stroke_width=2, stroke_fill="black")
+        draw.text((mid_x - 20, height/2 + 30), "WIDTH", fill="#ddd", font=font_label, stroke_width=2, stroke_fill="black")
     
     return img.convert("RGB")
 
