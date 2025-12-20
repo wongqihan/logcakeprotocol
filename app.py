@@ -327,7 +327,7 @@ def analyze_cake(api_key: str, image_bytes: bytes) -> Optional[LogAnalysis]:
     import google.generativeai as genai
     
     genai.configure(api_key=api_key)
-    model = genai.GenerativeModel('gemini-2.0-flash-exp')  # Using latest available
+    model = genai.GenerativeModel('gemini-3.0-flash')
     
     system_prompt = """You are an expert pastry geometrician AI. Your mission involves High-Precision Yule Log Analysis.
 
