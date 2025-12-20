@@ -17,8 +17,8 @@ graph TD
     User -->|Sets Guest Count| Front
     
     subgraph "The Protocol (Backend)"
-        Front -->|Raw Image| Preproc[Image Preprocessing (PIL)]
-        Preproc -->|Optimized Bytes| AI[Gemini 2.0 Flash Vision]
+        Front -->|Raw Image| Preproc["Image Preprocessing (PIL)"]
+        Preproc -->|Optimized Bytes| AI["Gemini 2.0 Flash Vision"]
         
         AI -->|Analysis Request| Brain[Gemini Cloud]
         Brain -->|JSON Payload| AI
