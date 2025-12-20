@@ -146,9 +146,9 @@ st.markdown("""
             font-size: 1.5rem !important;
             font-weight: 700 !important;
         }
-        /* Camera permission text - FORCE VISIBLE */
+        /* Camera permission text - FORCE VISIBLE (Streamlit uses a white background here) */
         [data-testid="stCameraInput"] * {
-            color: #ffffff !important;
+            color: #000000 !important;
         }
         
         /* Camera widget inner container */
