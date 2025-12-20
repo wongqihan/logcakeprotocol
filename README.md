@@ -5,7 +5,7 @@
 
 ![Demo](https://img.shields.io/badge/Status-Operational-brightgreen) ![Tech](https://img.shields.io/badge/Tech-Streamlit%20%7C%20Gemini%20Flash%20%7C%20Python-blue)
 
-**The Log Cake Protocol** is a high-precision slicing tool designed for the holiday season. It uses **Google Gemini 2.0 Flash Vision** to analyze the visual density of a Yule Log cake (detecting thick stumps vs. thin branches) and calculates mathematically perfect cut lines to ensure every guest gets an equal *volume* of cake, regardless of shape.
+**The Log Cake Protocol** is a high-precision slicing tool designed for the holiday season. It uses **Google Gemini 3.0 Flash Preview** to analyze the visual density of a Yule Log cake (detecting thick stumps vs. thin branches) and calculates mathematically perfect cut lines to ensure every guest gets an equal *volume* of cake, regardless of shape.
 
 ---
 
@@ -18,7 +18,7 @@ graph TD
     
     subgraph "The Protocol (Backend)"
         Front -->|Raw Image| Preproc["Image Preprocessing (PIL)"]
-        Preproc -->|Optimized Bytes| AI["Gemini 2.0 Flash Vision"]
+        Preproc -->|Optimized Bytes| AI["Gemini 3.0 Flash Preview"]
         
         AI -->|Analysis Request| Brain[Gemini Cloud]
         Brain -->|JSON Payload| AI
